@@ -1,6 +1,7 @@
 var express = require('express');
 var bodyParser = require('body-parser');
 var mongo = require("mongoose");
+
 var port = process.env.PORT || 1020;
 var API_SECRET_HEADER = process.env.API_SECRET_HEADER || "API_SECRET_HEADER";
 var connectionStrings = {
@@ -10,13 +11,14 @@ var connectionStrings = {
 var dbs = {};
 
 var app = express()
-app.use(bodyParser());
+app.use(express.static(__dirname));
 app.use(bodyParser.json({ limit: '25mb' }));
 app.use(bodyParser.urlencoded({ extended: true }));
 
-
 app.use((req, res, next) => {
-    if (req.headers.authorization && req.headers.authorization.includes(API_SECRET_HEADER)) {
+    if (req.path === "/" || req.path === "/index.html") {
+        return next();
+    } else if (req.headers.authorization && req.headers.authorization.includes(API_SECRET_HEADER)) {
         next();
     } else {
         res.status(401).send("401 Unauthorized");
